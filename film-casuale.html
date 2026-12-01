@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Che film guardo?</title>
+<style>
+:root{--bg:#faf7f2;--fg:#1d1b19;--mut:#6b655d;--card:#fff;--line:#e4ddd2;--acc:#c0392b;--accfg:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16140f;--fg:#f1ece4;--mut:#a39b8f;--card:#221f19;--line:#38332a;--acc:#e0584a;--accfg:#16140f}}
+:root[data-theme="dark"]{--bg:#16140f;--fg:#f1ece4;--mut:#a39b8f;--card:#221f19;--line:#38332a;--acc:#e0584a;--accfg:#16140f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:0 0 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.go{width:100%;border:0;border-radius:14px;background:var(--acc);color:var(--accfg);font-size:18px;font-weight:700;padding:16px;cursor:pointer}
+.res{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:16px 0}
+.poster{flex:none;width:104px;aspect-ratio:2/3;border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;color:#fff;font-weight:700;font-size:15px;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.res h2{margin:0 0 4px;font-size:21px}
+.res p{margin:0;color:var(--mut);font-size:14px}
+.empty{color:var(--mut);text-align:center;padding:24px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:600}
+.list{margin-top:8px}
+.list button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 0;color:var(--fg);font-size:15px;cursor:pointer}
+.row{display:flex;border-top:1px solid var(--line)}
+.list .row button{border:0;width:auto}
+.list .row .t{flex:1}
+.list .row .x{color:var(--mut);padding:9px 6px 9px 14px}
+.lnk{background:none;border:0;color:var(--acc);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+.add{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+input,select{font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%}
+.add button{border:0;border-radius:10px;background:var(--fg);color:var(--bg);padding:12px;font-size:15px;font-weight:600;cursor:pointer}
+.msg{font-size:13px;color:var(--mut);min-height:18px}
+</style></head><body><main>
+<h1>Che film guardo?</h1>
+<div class="chips" id="chips"></div>
+<button class="go" id="go">Consigliami un film</button>
+<div id="out"><div class="empty">Scegli un genere e premi il tasto.</div></div>
+<details id="lst"><summary id="lsum">Elenco film</summary><div class="list" id="list"></div><div class="msg" id="undo"></div></details>
+<details><summary>Aggiungi un film</summary>
+<div class="add">
+<input id="nt" placeholder="Titolo del film" autocomplete="off">
+<select id="ng"></select>
+<button id="na">Aggiungi</button>
+<div class="msg" id="msg"></div>
+</div></details>
+</main>
+<script>
+const BASE={
+"Romantico felice":["27 Dresses","A Cinderella Story","Amore & altri rimedi","As Good as It Gets","Bride Wars","Come perdere un ragazzo in 10 giorni","Confessions of a Shopaholic","Drive Me Crazy","First Daughter","Forgetting Sarah Marshall","Friends with Benefits","Hitch","Il diario di Bridget Jones","Jerry Maguire","Just Go With It","Just My Luck","Letters to Juliet","Love Actually","Love Wrecked","Notting Hill","Only You","Pretty Woman","Serendipity","She’s All That","She’s the Man","Sleepless in Seattle","The Girl Next Door","The Holiday","The Lunchbox","The Proposal","The Wedding Planner","The Wedding Singer","Un amore tutto suo (While You Were Sleeping)","Waitress - Ricette d’amore","Whatever It Takes","When Harry Met Sally","You’ve Got Mail","Begin Again"],
+"Romantico drammatico":["All the Bright Places","Carol","Chungking Express","I passi dell’amore","I ponti di Madison County","I segreti di Brokeback Mountain","Il lato positivo","In the Mood for Love","Marriage Story","Portrait of a Lady on Fire","Revolutionary Road","Tamasha","The Words","Vi presento Joe Black (Meet Joe Black)","Sweet November","City of Angels"],
+"Commedia e Animazione":["Big Daddy","But I’m a Cheerleader","Clueless","Fantastic Mr. Fox","Gli Incredibili","In viaggio con Pippo","L’erba cattiva","Laapataa Ladies","Legally Blonde","Little Miss Sunshine","Mamma Mia!","Men in Black","Sicilia Express","Terapia d’urto","The Princess Diaries","Tom and Jerry","Your Name","Quasi amici","Kiki consegne a domicilio","Hot Fuzz"],
+"Drammatico":["777 Charlie","Babylon","Beautiful Boy","Birdman","Cinema Paradiso","Dancer in the Dark","Dear Zindagi","Gente comune","Gummo","Ida","Il discorso del re","Incendies","Into the Wild","Kramer contro Kramer","La leggenda del pianista sull’oceano","Ladri di biciclette","Lady Bird","Lion - La strada verso casa","Man on the Moon","Manchester by the Sea","Melancholia","Mi chiamo Sam","Million Dollar Baby","Nomadland","Noi siamo infinito","Pather Panchali","Piccole donne (Little Women)","Ragazze interrotte","Remember the Titans","Requiem for a Dream","The Father","The Hours","The Social Network","The Station Agent","The Terminal","The Whale","To the Bone","Un ponte per Terabithia","Una separazione","Will Hunting - Genio ribelle","Wild","Hachiko","La società nella neve","Green Book","Qualcuno volò sul nido del cuculo","The Holdovers","20th Century Women"],
+"Thriller e Mystery":["Bad Apples","Black Swan","Cena con delitto","Coherence","Don’t Worry Darling","Enemy","Ex Machina","Following","I soliti sospetti","Identità","Insomnia","Memorie di un assassino","Number 23","Predestination","Primal Fear","Prisoners","Psycho","Schegge di paura","Subservience","The Game","The Machinist","The Others","The Shining","Triangle","Vanilla Sky","Lo sciacallo - Nightcrawler","Gone Baby Gone","Animali notturni"],
+"Crime e Action":["American Psycho","C’era una volta in America","City of God","Come un tuono","Donnie Brasco","Il buono, il brutto, il cattivo","Il cavaliere oscuro","Il Padrino","Non è un paese per vecchi","Scarface","Solo Dio perdona","Taxi Driver","The Departed","The Gray Man","The Irishman","Sicario","Uncut Gems"],
+"Fantascienza e Fantasy":["2001: Odissea nello spazio","Arrival","Batman","Dungeons & Dragons","E.T. l’extra-terrestre","Everything Everywhere All at Once","Il pianeta delle scimmie","L’esercito delle 12 scimmie","La cosa","Ready Player One","Ritorno al futuro","Source Code","Tenet","Top Gun","L’uomo bicentenario","Ella Enchanted","Gravity"],
+"Guerra e Storico":["American Sniper","Bastardi senza gloria","Come and See","Dunkirk","Il pianista","Jojo Rabbit","L’infanzia di Ivan","Platoon","Una tomba per le lucciole","Norimberga","1917"],
+"Da identificare":["Big World","La bambola","You Can See Everything"]
+};
+const NEW={"Animazione":["Your Name","Kiki consegne a domicilio","Gli Incredibili","Fantastic Mr. Fox","Una tomba per le lucciole","Tom and Jerry","In viaggio con Pippo"],"Biografico":["The Social Network","Il discorso del re","Into the Wild","Wild","Lion - La strada verso casa","Man on the Moon"],"Cinema indiano e asiatico":["Laapataa Ladies","Tamasha","Dear Zindagi","Pather Panchali","In the Mood for Love","Chungking Express","The Lunchbox","777 Charlie"]};
+for(const g in NEW){BASE[g]=[];NEW[g].forEach(t=>{for(const k in BASE){const i=BASE[k].indexOf(t);if(i>-1)BASE[k].splice(i,1)}BASE[g].push(t)})}
+{const di=BASE["Da identificare"];delete BASE["Da identificare"];BASE["Da identificare"]=di}
+let removed=[],prev=null;
+try{removed=JSON.parse(localStorage.getItem("film_removed")||"[]")}catch(e){}
+function save(){try{localStorage.setItem("film_extra",JSON.stringify(extra));localStorage.setItem("film_removed",JSON.stringify(removed))}catch(e){}}
+function del(x){
+  prev={e:extra.slice(),r:removed.slice()};
+  const k=x.t.toLowerCase();
+  removed.push(k);extra=extra.filter(e=>e.t.toLowerCase()!==k);save();
+  if(last===x.t){last="";$("out").innerHTML='<div class="empty">Scegli un genere e premi il tasto.</div>'}
+  renderChips();renderList();
+  $("undo").innerHTML=`Eliminato: ${esc(x.t)} <button class="lnk" id="ub">Annulla</button>`;
+  $("ub").onclick=()=>{extra=prev.e;removed=prev.r;save();$("undo").textContent="";renderChips();renderList()};
+}
+let extra=[];
+try{extra=JSON.parse(localStorage.getItem("film_extra")||"[]")}catch(e){}
+let sel="Tutti",last="";
+const $=id=>document.getElementById(id);
+function films(){
+  const out=[],seen=new Set();
+  const push=(t,g)=>{const k=t.toLowerCase();if(!seen.has(k)&&!removed.includes(k)){seen.add(k);out.push({t,g})}};
+  for(const g in BASE)BASE[g].forEach(t=>push(t,g));
+  extra.forEach(x=>push(x.t,x.g));
+  return out;
+}
+function pool(){const f=films();return sel==="Tutti"?f:f.filter(x=>x.g===sel)}
+function hue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h}
+function poster(t){const h=hue(t);return `<div class="poster" style="background:linear-gradient(160deg,hsl(${h},55%,38%),hsl(${(h+50)%360},60%,22%))">${esc(t)}</div>`}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function show(f){
+  last=f.t;
+  $("out").innerHTML=`<div class="res">${poster(f.t)}<div><h2>${esc(f.t)}</h2><p>${esc(f.g)}</p></div></div>`;
+}
+function renderChips(){
+  const f=films(),names=["Tutti",...Object.keys(BASE)];
+  $("chips").innerHTML=names.map(n=>{
+    const c=n==="Tutti"?f.length:f.filter(x=>x.g===n).length;
+    return `<button class="chip${n===sel?" on":""}" data-g="${esc(n)}">${esc(n)} (${c})</button>`}).join("");
+  $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{sel=b.dataset.g;renderChips();renderList()});
+}
+function renderList(){
+  const p=pool();
+  $("lsum").textContent=`Elenco film (${p.length})`;
+  $("list").innerHTML=p.map((x,i)=>`<div class="row"><button class="t" data-i="${i}">${esc(x.t)}</button><button class="x" data-d="${i}" aria-label="Elimina">✕</button></div>`).join("");
+  $("list").querySelectorAll(".t").forEach(b=>b.onclick=()=>show(p[+b.dataset.i]));
+  $("list").querySelectorAll(".x").forEach(b=>b.onclick=()=>del(p[+b.dataset.d]));
+}
+$("go").onclick=()=>{
+  const p=pool();
+  if(!p.length){$("out").innerHTML='<div class="empty">Nessun film in questo genere.</div>';return}
+  let f,n=0;
+  do{f=p[Math.floor(Math.random()*p.length)];n++}while(p.length>1&&f.t===last&&n<20);
+  show(f);
+};
+$("ng").innerHTML=[...Object.keys(BASE)].map(g=>`<option>${esc(g)}</option>`).join("");
+$("na").onclick=()=>{
+  const t=$("nt").value.trim(),g=$("ng").value;
+  if(!t){$("msg").textContent="Scrivi il titolo.";return}
+  if(films().some(x=>x.t.toLowerCase()===t.toLowerCase())){$("msg").textContent="È già nella lista.";return}
+  removed=removed.filter(k=>k!==t.toLowerCase());extra.push({t,g});save();
+  $("nt").value="";$("msg").textContent=`Aggiunto: ${t}`;
+  renderChips();renderList();
+};
+renderChips();renderList();
+</script></body></html>
